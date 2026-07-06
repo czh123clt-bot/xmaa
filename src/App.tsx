@@ -64,10 +64,15 @@ export default function App() {
         }),
       });
 
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch (jsonErr) {
+        throw new Error(`服务器响应格式错误 (HTTP ${response.status})`);
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || "生成解析失败");
+        throw new Error(data?.error || `生成解析失败 (HTTP ${response.status})`);
       }
 
       setResult(data);

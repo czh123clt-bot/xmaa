@@ -75,8 +75,10 @@ app.post("/api/analyze", async (req, res) => {
     let resultJson: any = null;
     let usedEngine = "DeepSeek";
 
-    const hasDeepSeekKey = !!process.env.DEEPSEEK_API_KEY;
-    if (!hasDeepSeekKey) {
+    const rawDeepSeekKey = process.env.DEEPSEEK_API_KEY || "";
+    const cleanDeepSeekKey = rawDeepSeekKey.trim().replace(/[\r\n]/g, "");
+
+    if (!cleanDeepSeekKey) {
       return res.status(400).json({ error: "未检测到 DEEPSEEK_API_KEY，请在系统设置（Secrets）中配置该密钥" });
     }
 
@@ -86,7 +88,7 @@ app.post("/api/analyze", async (req, res) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${process.env.DEEPSEEK_API_KEY}`,
+          "Authorization": `Bearer ${cleanDeepSeekKey}`,
         },
         body: JSON.stringify({
           model: "deepseek-chat",
